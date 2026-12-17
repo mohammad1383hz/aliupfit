@@ -40,9 +40,12 @@ class AdminController extends Controller
         return redirect()->route('admin.login');
     }
 
-    public function dashboard()
+    public function dashboard(Request $request)
     {
-        $submissions = FormSubmission::query()->latest()->paginate(20);
+        $type = $request->query('type');
+        $submissions = FormSubmission::query()
+            ->when($type, fn ($query) => $query->where('type', $type))
+            ->latest()->paginate(20)->withQueryString();
         $counts = [
             'all' => FormSubmission::count(),
             'new' => FormSubmission::where('status', 'new')->count(),

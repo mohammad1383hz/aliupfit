@@ -1,0 +1,109 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\FormSubmission;
+use App\Models\User;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class MotorAssessmentTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutMiddleware(PreventRequestForgery::class);
+    }
+
+    private function payload(array $choices, array $override = []): array
+    {
+        $data = ['child' => 'آرش رضایی', 'phone' => '09123456789', 'sports' => ['فوتبال'], 'age_group' => 1, 'history' => 2, 'weekly' => 1];
+        foreach ($choices as $i => $choice) {
+            $data['q'.$i] = $choice;
+        }
+
+        return array_replace($data, $override);
+    }
+
+    public function test_assessment_page_renders(): void
+    {
+        $this->get('/assessment')
+            ->assertOk()
+            ->assertSee('ارزیابی اولیه مهارت‌های حرکتی کودک', false)
+            ->assertSee('می‌تونه روی یک پا تعادلش رو حفظ کنه؟', false);
+    }
+
+    /** Scores are 0 / 0.5 / 1 per question, and the five levels follow the published table. */
+    public static function scoreCases(): array
+    {
+        return [
+            'all zero' => [[0, 0, 0, 0, 0, 0, 0, 0], '0 از 8', 'سطح ۱'],
+            'two points' => [[1, 1, 1, 1, 0, 0, 0, 0], '2 از 8', 'سطح ۱'],
+            'two and a half' => [[1, 1, 1, 1, 1, 0, 0, 0], '2.5 از 8', 'سطح ۲'],
+            'three and a half' => [[2, 1, 1, 1, 1, 1, 0, 0], '3.5 از 8', 'سطح ۲'],
+            'four' => [[2, 2, 2, 2, 0, 0, 0, 0], '4 از 8', 'سطح ۳'],
+            'five' => [[2, 2, 2, 2, 2, 0, 0, 0], '5 از 8', 'سطح ۳'],
+            'five and a half' => [[2, 2, 2, 2, 2, 1, 0, 0], '5.5 از 8', 'سطح ۴'],
+            'six and a half' => [[2, 2, 2, 2, 2, 2, 1, 0], '6.5 از 8', 'سطح ۴'],
+            'seven' => [[2, 2, 2, 2, 2, 2, 2, 0], '7 از 8', 'سطح ۵'],
+            'full marks' => [[2, 2, 2, 2, 2, 2, 2, 2], '8 از 8', 'سطح ۵'],
+        ];
+    }
+
+    #[DataProvider('scoreCases')]
+    public function test_score_and_level_are_computed_server_side(array $choices, string $score, string $level): void
+    {
+        $this->postJson('/assessment', $this->payload($choices))->assertCreated();
+
+        $payload = FormSubmission::where('type', 'mot')->latest('id')->first()->payload;
+        $this->assertSame($score, $payload['امتیاز']);
+        $this->assertStringStartsWith($level, $payload['سطح']);
+        $this->assertSame('آرش رضایی', $payload['نام و نام خانوادگی فرزند']);
+        $this->assertArrayHasKey('3. تعادل روی یک پا', $payload);
+    }
+
+    public function test_persian_digits_in_the_phone_are_accepted(): void
+    {
+        $this->postJson('/assessment', $this->payload([1, 1, 1, 1, 1, 1, 1, 1], ['phone' => '۰۹۱۲۳۴۵۶۷۸۹']))
+            ->assertCreated();
+
+        $this->assertSame('09123456789', FormSubmission::latest('id')->first()->payload['شماره همراه والدین']);
+    }
+
+    public function test_incomplete_or_tampered_answers_are_rejected(): void
+    {
+        $this->postJson('/assessment', $this->payload([1, 1, 1, 1, 1, 1, 1]))->assertStatus(422);
+        $this->postJson('/assessment', $this->payload([1, 1, 1, 1, 1, 1, 1, 9]))->assertStatus(422);
+        $this->postJson('/assessment', $this->payload([1, 1, 1, 1, 1, 1, 1, 1], ['phone' => '12345']))->assertStatus(422);
+        $this->postJson('/assessment', $this->payload([1, 1, 1, 1, 1, 1, 1, 1], ['sports' => ['هک']]))->assertStatus(422);
+
+        $this->assertSame(0, FormSubmission::count());
+    }
+
+    public function test_admin_sees_the_assessment_with_its_score_and_answers(): void
+    {
+        $this->postJson('/assessment', $this->payload([2, 2, 2, 2, 2, 1, 0, 0]))->assertCreated();
+        $this->postJson('/forms', ['type' => 'cnt', 'data' => ['phone' => '09120000000', 'name' => 'سارا', 'msg' => 'سلام']])->assertCreated();
+
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_admin' => true])->save();
+
+        $this->actingAs($admin)->get('/admin')
+            ->assertOk()
+            ->assertSee('آزمون مهارت حرکتی', false)
+            ->assertSee('5.5 از 8', false)
+            ->assertSee('سطح ۴ | مهارت حرکتی خوب', false)
+            ->assertSee('1. کنترل حرکتی هنگام دویدن و تغییر مسیر', false)
+            ->assertSee('سارا', false);
+
+        // the type filter narrows the list to the assessments only
+        $this->actingAs($admin)->get('/admin?type=mot')
+            ->assertOk()
+            ->assertSee('آرش رضایی', false)
+            ->assertDontSee('سارا', false);
+    }
+}

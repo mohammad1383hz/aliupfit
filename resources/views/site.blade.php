@@ -449,6 +449,7 @@ body{background-size:240px 240px}
       <a href="#courses" data-go="courses">دوره‌ها</a>
       <a href="#coach" data-go="coach">درباره مربی</a>
       <a href="#plans" data-go="plans">برنامه تمرینی و تغذیه</a>
+      <a href="{{ route('assessment') }}">آزمون حرکتی</a>
       <a href="#blog" data-go="blog">مقالات</a>
       <a href="#contact" data-go="contact">تماس</a>
     </nav>
@@ -465,6 +466,7 @@ body{background-size:240px 240px}
       <a class="dl" href="#courses" data-go="courses">دوره‌ها</a>
       <a class="dl" href="#coach" data-go="coach">درباره مربی</a>
       <a class="dl" href="#plans" data-go="plans">برنامه تمرینی و تغذیه</a>
+      <a class="dl" href="{{ route('assessment') }}">آزمون مهارت‌های حرکتی</a>
       <a class="dl" href="#blog" data-go="blog">مقالات</a>
       <a class="dl" href="#contact" data-go="contact">تماس</a>
       <a class="btn btn-red" href="#classes" data-go="classes" data-scroll="register" style="margin-top:8px">ثبت‌نام کودک</a>

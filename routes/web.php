@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicSiteController::class, 'home'])->name('home');
 Route::post('/forms', [PublicSiteController::class, 'submit'])->middleware('throttle:8,1')->name('forms.submit');
+Route::get('/assessment', [PublicSiteController::class, 'assessment'])->name('assessment');
+Route::post('/assessment', [PublicSiteController::class, 'assessmentSubmit'])->middleware('throttle:8,1')->name('assessment.submit');
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [AdminController::class, 'loginForm'])->name('login');
