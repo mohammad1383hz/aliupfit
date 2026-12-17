@@ -66,6 +66,27 @@ class MotorAssessmentTest extends TestCase
         $this->assertArrayHasKey('3. تعادل روی یک پا', $payload);
     }
 
+    public function test_the_parent_gets_the_level_report_and_a_suggested_track(): void
+    {
+        $low = $this->postJson('/assessment', $this->payload([2, 2, 2, 1, 0, 0, 0, 0]))->assertCreated();
+        $low->assertJsonPath('report.score', 3.5)
+            ->assertJsonPath('report.title', 'سطح ۲ | در حال شکل‌گیری')
+            ->assertJsonPath('report.range', 'امتیاز ۲.۵ تا ۳.۵ از ۸')
+            ->assertJsonPath('report.track.name', 'ماجراجوها')
+            ->assertJsonPath('report.strengths', ['کنترل حرکتی هنگام دویدن و تغییر مسیر', 'پریدن و فرود آمدن', 'تعادل روی یک پا'])
+            ->assertJsonPath('report.developing', ['پرتاب و گرفتن توپ'])
+            ->assertJsonCount(4, 'report.priorities')
+            ->assertJsonPath('report.coach', 'تمرین بازی‌محور با تأکید بر تعادل، هماهنگی و مهارت‌های پایه حرکتی.');
+
+        // 5.5 still goes to the first track, 6 and above to the second
+        $this->postJson('/assessment', $this->payload([2, 2, 2, 2, 2, 1, 0, 0]))
+            ->assertJsonPath('report.track.name', 'ماجراجوها');
+        $this->postJson('/assessment', $this->payload([2, 2, 2, 2, 2, 2, 0, 0]))
+            ->assertJsonPath('report.track.name', 'ماجراجوی قهرمان');
+
+        $this->assertSame('ماجراجوی قهرمان', FormSubmission::latest('id')->first()->payload['مسیر پیشنهادی']);
+    }
+
     public function test_persian_digits_in_the_phone_are_accepted(): void
     {
         $this->postJson('/assessment', $this->payload([1, 1, 1, 1, 1, 1, 1, 1], ['phone' => '۰۹۱۲۳۴۵۶۷۸۹']))

@@ -101,7 +101,33 @@ h2{margin:0 0 4px;font-size:21px;line-height:1.6;font-weight:800}
 .done .tick{width:78px;height:78px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;margin:0 auto 18px}
 .done h2{font-size:23px}
 .done p{color:var(--muted);margin:0 auto 10px;max-width:46ch}
-.done .sig{margin-top:18px;font-weight:700;color:var(--brand-ink)}
+.sig{margin-top:18px;font-weight:700;color:var(--brand-ink)}
+
+/* report */
+.rep-head{display:flex;align-items:center;gap:18px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:20px}
+.dial{flex:none;width:104px;height:104px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(var(--btn) var(--deg,0deg),var(--surface-2) 0)}
+.dial::after{content:'';position:absolute;inset:9px;border-radius:50%;background:var(--surface)}
+.dial b{position:relative;z-index:1;font-size:27px;font-weight:800;line-height:1.2}
+.dial small{position:relative;z-index:1;display:block;font-size:12px;color:var(--muted);font-weight:500}
+.rep-head h2{margin:0 0 4px}
+.rep-head .kick{color:var(--muted);font-size:14px;margin:0 0 6px}
+.rep-head .tag{color:var(--brand-ink);font-weight:700;margin:0}
+.rep p{margin:0 0 12px;line-height:2}
+.rep h3{font-size:17px;margin:24px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px;padding:0;list-style:none}
+.chips li{background:var(--surface-2);border-radius:11px;padding:7px 13px;font-size:14px;line-height:1.6}
+.chips.good li{background:var(--ok-bg);color:var(--ok)}
+.chips.work li{background:var(--brand-soft);color:var(--brand-ink)}
+.coach{background:var(--surface-2);border-radius:16px;padding:16px 18px;margin:22px 0 0;text-align:right}
+.coach b{display:block;color:var(--brand-ink);margin-bottom:4px}
+.coach p{margin:0}
+.track{margin-top:22px;border-radius:18px;padding:22px;background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;text-align:right}
+.track .kick{font-size:13px;opacity:.75;margin:0 0 4px}
+.track h3{margin:0 0 8px;font-size:22px;color:#fff}
+.track p{margin:0 0 16px;opacity:.9;color:#fff}
+.track .btn{background:#fff;color:var(--navy);width:100%}
+.track .btn:hover{background:var(--brand-soft)}
+.rep-foot{font-size:13px;color:var(--muted);margin:18px 0 0;line-height:1.9}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .step{animation:in .3s ease}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -242,6 +268,39 @@ function collect(){
   return true;
 }
 
+function list(title, items, tone){
+  if(!items || !items.length) return '';
+  return '<h3>' + title + '</h3><ul class="chips ' + tone + '">' +
+    items.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>';
+}
+
+function report(r){
+  return '<div class="step rep">' +
+    '<div class="done" style="padding:0 0 8px"><div class="tick"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>' +
+    '<h2 style="font-size:21px">متشکریم از همراهی شما</h2>' +
+    '<p>پاسخ‌های شما ثبت شد و نتیجه برای مربی ارسال شد. گزارش اولیه فرزندتان را در ادامه می‌بینید.</p></div>' +
+
+    '<div class="rep-head"><div class="dial" style="--deg:' + (r.score / 8 * 360) + 'deg">' +
+      '<b>' + fa(r.score) + '</b><small>از ۸</small></div>' +
+      '<div><p class="kick">گزارش ارزیابی اولیه مهارت‌های حرکتی فرزند شما</p>' +
+      '<h2>' + esc(r.title) + '</h2><p class="tag">' + esc(r.tagline) + ' · ' + esc(r.range) + '</p></div></div>' +
+
+    r.body.map(p => '<p>' + esc(p) + '</p>').join('') +
+
+    list('نقاط قوت فرزند شما', r.strengths, 'good') +
+    list('مهارت‌های در حال پیشرفت', r.developing, 'work') +
+    list('اولویت‌های تمرینی', r.priorities, '') +
+
+    '<div class="coach"><b>پیشنهاد مربی علی</b><p>' + esc(r.coach) + '</p></div>' +
+
+    '<div class="track"><p class="kick">مسیر آموزشی پیشنهادی برای فرزند شما</p>' +
+      '<h3>' + esc(r.track.name) + '</h3><p>' + esc(r.track.why) + '</p>' +
+      '<a class="btn" href="' + esc(r.track.url) + '">ثبت‌نام در مسیر ' + esc(r.track.name) + '</a></div>' +
+
+    '<p class="rep-foot">این گزارش یک ارزیابی اولیه بر اساس گزارش والدین است و پیشنهاد مسیر، یک راهنمای آموزشی است؛ هیچ کودکی به دلیل امتیاز پایین از دوره‌ها محروم نمی‌شود.</p>' +
+    '<p class="sig" style="text-align:center">با علی‌آپ‌فیت، هر روز یک قدم به رشد و توانمندی بیشتر نزدیک‌تر می‌شیم.</p></div>';
+}
+
 async function send(button){
   button.disabled = true;
   try{
@@ -254,13 +313,7 @@ async function send(button){
     const result = await response.json().catch(() => ({}));
     if(!response.ok) throw new Error(result.message || 'ثبت ارزیابی انجام نشد. دوباره تلاش کنید.');
     prog.hidden = true;
-    stage.innerHTML = '<div class="step done">' +
-      '<div class="tick"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>' +
-      '<h2>متشکریم از همراهی شما</h2>' +
-      '<p>ممنون که برای شناخت بهتر توانایی‌های حرکتی فرزندتون وقت گذاشتید.</p>' +
-      '<p>پاسخ‌های شما ثبت شد و نتیجه ارزیابی برای مربی ارسال شد.</p>' +
-      '<p class="sig">با علی‌آپ‌فیت، هر روز یک قدم به رشد و توانمندی بیشتر نزدیک‌تر می‌شیم.</p>' +
-      '<div class="actions" style="justify-content:center"><a class="btn btn-ghost" href="' + @json(route('home')) + '">بازگشت به سایت</a></div></div>';
+    stage.innerHTML = report(result.report);
     window.scrollTo({top: 0, behavior: 'smooth'});
   }catch(error){
     button.disabled = false;
