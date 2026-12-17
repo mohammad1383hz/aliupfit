@@ -102,7 +102,6 @@ h2{margin:0 0 4px;font-size:21px;line-height:1.6;font-weight:800}
 .done h2{font-size:23px}
 .done p{color:var(--muted);margin:0 auto 10px;max-width:46ch}
 .done .sig{margin-top:18px;font-weight:700;color:var(--brand-ink)}
-.note{font-size:13px;color:var(--muted);text-align:center;margin:18px auto 0;max-width:54ch;line-height:1.8}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .step{animation:in .3s ease}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -123,7 +122,6 @@ h2{margin:0 0 4px;font-size:21px;line-height:1.6;font-weight:800}
     <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
   </div>
   <div class="card"><div id="stage"></div></div>
-  <p class="note">نتیجه این ارزیابی بر اساس گزارش والدین ثبت می‌شود و جایگزین تشخیص یا ارزیابی حضوری نیست.</p>
 </main>
 
 <script>
