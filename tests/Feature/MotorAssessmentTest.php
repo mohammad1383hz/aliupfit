@@ -87,6 +87,28 @@ class MotorAssessmentTest extends TestCase
         $this->assertSame('ماجراجوی قهرمان', FormSubmission::latest('id')->first()->payload['مسیر پیشنهادی']);
     }
 
+    public function test_the_track_button_opens_a_filled_in_telegram_draft(): void
+    {
+        $url = $this->postJson('/assessment', $this->payload([2, 2, 2, 2, 2, 2, 2, 2]))
+            ->assertCreated()
+            ->json('report.track.url');
+
+        $this->assertStringStartsWith('https://t.me/aliupfit?text=', $url);
+
+        $draft = rawurldecode(substr($url, strlen('https://t.me/aliupfit?text=')));
+        $this->assertStringContainsString('👦 نام کودک: آرش رضایی', $draft);
+        $this->assertStringContainsString('🎂 سن کودک: ۶ تا ۸ سال', $draft);
+        $this->assertStringContainsString('📞 شماره تماس والد: 09123456789', $draft);
+        $this->assertStringContainsString('سطح پیشنهادی کودک در آزمون ارزیابی: «ماجراجوی قهرمان»', $draft);
+        $this->assertStringContainsString('سلام وقت بخیر 🌟', $draft);
+
+        // the lower track gets its own greeting and name in the same draft
+        $low = $this->postJson('/assessment', $this->payload([0, 0, 0, 0, 0, 0, 0, 0]))->json('report.track.url');
+        $lowDraft = rawurldecode(substr($low, strlen('https://t.me/aliupfit?text=')));
+        $this->assertStringContainsString('سلام وقت بخیر 🌱', $lowDraft);
+        $this->assertStringContainsString('«ماجراجوها»', $lowDraft);
+    }
+
     public function test_persian_digits_in_the_phone_are_accepted(): void
     {
         $this->postJson('/assessment', $this->payload([1, 1, 1, 1, 1, 1, 1, 1], ['phone' => '۰۹۱۲۳۴۵۶۷۸۹']))

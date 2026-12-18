@@ -127,6 +127,7 @@ h2{margin:0 0 4px;font-size:21px;line-height:1.6;font-weight:800}
 .track p{margin:0 0 16px;opacity:.9;color:#fff}
 .track .btn{background:#fff;color:var(--navy);width:100%}
 .track .btn:hover{background:var(--brand-soft)}
+.track-note{font-size:13px;opacity:.75;margin:12px 0 0;color:#fff;line-height:1.8}
 .rep-foot{font-size:13px;color:var(--muted);margin:18px 0 0;line-height:1.9}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .step{animation:in .3s ease}
@@ -295,7 +296,10 @@ function report(r){
 
     '<div class="track"><p class="kick">مسیر آموزشی پیشنهادی برای فرزند شما</p>' +
       '<h3>' + esc(r.track.name) + '</h3><p>' + esc(r.track.why) + '</p>' +
-      '<a class="btn" href="' + esc(r.track.url) + '">ثبت‌نام در مسیر ' + esc(r.track.name) + '</a></div>' +
+      '<a class="btn" target="_blank" rel="noopener" href="' + esc(r.track.url) + '">' +
+      '<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3l-3 14.2c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.3-5 9-8.1c.4-.3-.1-.5-.6-.2L7 10.6l-4.9-1.5c-1-.3-1-1 .2-1.5l19.2-7.4c.9-.3 1.6.2 1.3 1.5z"/></svg>' +
+      'ثبت‌نام در مسیر ' + esc(r.track.name) + '</a>' +
+      '<p class="track-note">با زدن این دکمه، پیام ثبت‌نام همراه با اطلاعات فرزندتان در تلگرام مربی آماده می‌شود؛ فقط کافی است آن را بفرستید.</p></div>' +
 
     '<p class="rep-foot">این گزارش یک ارزیابی اولیه بر اساس گزارش والدین است و پیشنهاد مسیر، یک راهنمای آموزشی است؛ هیچ کودکی به دلیل امتیاز پایین از دوره‌ها محروم نمی‌شود.</p>' +
     '<p class="sig" style="text-align:center">با علی‌آپ‌فیت، هر روز یک قدم به رشد و توانمندی بیشتر نزدیک‌تر می‌شیم.</p></div>';

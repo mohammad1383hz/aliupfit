@@ -176,9 +176,25 @@ class PublicSiteController extends Controller
 
     /** Suggested learning track: under 6 of 8 goes to ماجراجوها, 6 and above to ماجراجوی قهرمان. */
     private const TRACKS = [
-        [5.5, 'ماجراجوها', 'چون بخشی از مهارت‌های بررسی‌شده هنوز به تمرین، تکرار و تجربه بیشتری نیاز داره، این مسیر با تمرین‌های پایه و بازی‌محور برای فرزند شما مناسب‌تره.'],
-        [8.0, 'ماجراجوی قهرمان', 'چون فرزند شما در مهارت‌های بررسی‌شده عملکرد بهتری نشون داده، این مسیر با تمرین‌های چالش‌برانگیزتر فرصت پیشرفت بیشتری براش فراهم می‌کنه.'],
+        [5.5, 'ماجراجوها', 'چون بخشی از مهارت‌های بررسی‌شده هنوز به تمرین، تکرار و تجربه بیشتری نیاز داره، این مسیر با تمرین‌های پایه و بازی‌محور برای فرزند شما مناسب‌تره.', '🌱'],
+        [8.0, 'ماجراجوی قهرمان', 'چون فرزند شما در مهارت‌های بررسی‌شده عملکرد بهتری نشون داده، این مسیر با تمرین‌های چالش‌برانگیزتر فرصت پیشرفت بیشتری براش فراهم می‌کنه.', '🌟'],
     ];
+
+    private const TELEGRAM = 'aliupfit';
+
+    /** The draft the parent sends the coach on Telegram; t.me/<user>?text= opens it in the chat input. */
+    private function telegramLink(string $child, string $age, string $phone, string $track, string $emoji): string
+    {
+        $message = "سلام وقت بخیر {$emoji}\n\n"
+            ."برای ثبت‌نام فرزندم در دوره AliUPFit پیام می‌دم.\n\n"
+            ."👦 نام کودک: {$child}\n"
+            ."🎂 سن کودک: {$age}\n"
+            ."📞 شماره تماس والد: {$phone}\n\n"
+            ."سطح پیشنهادی کودک در آزمون ارزیابی: «{$track}»\n\n"
+            .'ممنون می‌شم اطلاعات ثبت‌نام و شروع دوره رو برام ارسال کنید. 🙏';
+
+        return 'https://t.me/'.self::TELEGRAM.'?text='.rawurlencode($message);
+    }
 
     public function assessment()
     {
@@ -246,6 +262,9 @@ class PublicSiteController extends Controller
             if ($score <= $row[0]) { $track = $row; break; }
         }
 
+        $child = trim($valid['child']);
+        $age = self::BASICS['age_group'][2][(int) $valid['age_group']];
+
         $report = [
             'score' => $score,
             'title' => $title,
@@ -253,11 +272,15 @@ class PublicSiteController extends Controller
             'range' => $range,
             'body' => $body,
             'coach' => $coach,
-            'track' => ['name' => $track[1], 'why' => $track[2], 'url' => route('home').'#classes'],
+            'track' => [
+                'name' => $track[1],
+                'why' => $track[2],
+                'url' => $this->telegramLink($child, $age, $valid['phone'], $track[1], $track[3]),
+            ],
         ] + $byStrength;
 
         $payload = [
-            'نام و نام خانوادگی فرزند' => trim($valid['child']),
+            'نام و نام خانوادگی فرزند' => $child,
             'شماره همراه والدین' => $valid['phone'],
             'امتیاز' => $score.' از 8',
             'سطح' => $level,
